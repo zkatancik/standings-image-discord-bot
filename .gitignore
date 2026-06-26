@@ -1,0 +1,22 @@
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Node dependencies and build/test output
+node_modules/
+npm-debug.log*
+coverage/
+playwright-report/
+test-results/
+
+# Runtime state
+hockey-standings-service/data/
+
+# OS/editor files
+.DS_Store
+.idea/
+.vscode/
+
+# Legacy local Apps Script copy with embedded credentials.
+/discordStandings.gs

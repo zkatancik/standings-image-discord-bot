@@ -1,0 +1,13 @@
+services:
+  hockey-standings:
+    build: .
+    container_name: hockey-standings
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:${HOST_PORT:-18080}:8080"
+    volumes:
+      - ./data:/data
+    security_opt:
+      - no-new-privileges:true

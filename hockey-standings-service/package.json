@@ -1,0 +1,18 @@
+{
+  "name": "hockey-standings-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Self-hosted standings renderer and Discord webhook poster for Google Sheets.",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "playwright": "^1.52.0"
+  }
+}
