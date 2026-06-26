@@ -28,6 +28,15 @@ test("escapes sheet values before rendering html", () => {
   assert.doesNotMatch(html, /<script>alert\(1\)<\/script>/);
 });
 
+test("rejects a missing season name", () => {
+  assert.throws(
+    () => buildRenderModel({
+      rows: [["Team", 1, 0, 0, 0, 3, 2, 1, 1]]
+    }),
+    /non-blank seasonName/
+  );
+});
+
 test("hash changes when standings change", () => {
   const first = buildRenderModel({
     seasonName: "Test Season",

@@ -163,8 +163,15 @@ app.post("/send", requireAuth, async (req, res) => {
       durationMs: Date.now() - startedAt.getTime()
     });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
+    const statusCode = Number.isInteger(err.statusCode) ? err.statusCode : 500;
+
+    if (statusCode >= 500) {
+      console.error(err);
+    } else {
+      console.error(`Request failed with HTTP ${statusCode}: ${err.message || String(err)}`);
+    }
+
+    res.status(statusCode).json({
       ok: false,
       error: err.message || String(err)
     });

@@ -58,7 +58,7 @@ curl -X POST http://127.0.0.1:18080/send \
   -H "Content-Type: application/json" \
   -H "X-Standings-Token: $TOKEN" \
   -d '{
-    "seasonName": "Spring 2026 Standings",
+    "seasonName": "Example Standings",
     "deliveryMode": "render-only",
     "rows": [
       ["Team A", 4, 0, 0, 0, 12, 20, 10, 10],

@@ -4,16 +4,15 @@ export const APP_CONFIG = {
   discordWebhookUrl: process.env.DISCORD_WEBHOOK_URL || "",
   modDiscordWebhookUrl: process.env.MOD_DISCORD_WEBHOOK_URL || "",
   dataDir: process.env.DATA_DIR || "/data",
-  defaultSeasonName: process.env.DEFAULT_SEASON_NAME || "Spring 2026 Standings",
   maxDiscordAttempts: Number(process.env.MAX_DISCORD_ATTEMPTS || 4),
-  renderVersion: "2026-06-26.1"
+  renderVersion: "2026-06-26.2"
 };
 
 export const DEFAULT_VISUAL_CONFIG = {
   title: {
     text: "",
-    leftEmojis: process.env.LEFT_TITLE_EMOJIS || "\uD83C\uDF38\uD83C\uDF3F",
-    rightEmojis: process.env.RIGHT_TITLE_EMOJIS || "\uD83C\uDF3F\uD83C\uDF38"
+    leftEmojis: "",
+    rightEmojis: ""
   },
 
   font: {

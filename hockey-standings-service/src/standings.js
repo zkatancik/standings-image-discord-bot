@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { APP_CONFIG, resolveVisualConfig } from "./config.js";
+import { requestError } from "./errors.js";
 
 const COLUMN_COUNT = 9;
 
@@ -18,7 +19,7 @@ function numericValue(value) {
 
 export function normalizeRows(rows) {
   if (!Array.isArray(rows)) {
-    throw new Error("Request body must include rows as an array.");
+    throw requestError("Request body must include rows as an array.");
   }
 
   return rows
@@ -47,16 +48,16 @@ export function sortStandingsRows(rows) {
 }
 
 export function buildRenderModel(body) {
-  const seasonName = displayValue(body.seasonName || APP_CONFIG.defaultSeasonName).trim();
+  const seasonName = displayValue(body.seasonName).trim();
   const rows = sortStandingsRows(normalizeRows(body.rows));
   const visualConfig = resolveVisualConfig(body.visualConfig);
 
   if (!seasonName) {
-    throw new Error("seasonName cannot be blank.");
+    throw requestError("Request body must include a non-blank seasonName.");
   }
 
   if (rows.length === 0) {
-    throw new Error("No standings rows were provided.");
+    throw requestError("No standings rows were provided.");
   }
 
   return {

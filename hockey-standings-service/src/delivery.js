@@ -1,3 +1,5 @@
+import { requestError } from "./errors.js";
+
 const DELIVERY_MODES = new Set([
   "standings-channel",
   "mod-preview",
@@ -12,7 +14,7 @@ export function resolveDeliveryOptions(body = {}) {
   const mode = normalizeModeValue(body.deliveryMode) || "standings-channel";
 
   if (!DELIVERY_MODES.has(mode)) {
-    throw new Error(
+    throw requestError(
       `Invalid deliveryMode "${body.deliveryMode}". Use "standings-channel", "mod-preview", or "render-only".`
     );
   }
