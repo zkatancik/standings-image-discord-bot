@@ -210,3 +210,32 @@ function sendStandingsImageToDiscord() {
     lock.releaseLock();
   }
 }
+
+/**
+ * Mobile checkbox trigger.
+ * Watches Summer 2026 Standings!D11.
+ */
+function mobileStandingsButton(e) {
+  // Stop if this function was manually run from Apps Script.
+  if (!e || !e.range) {
+    return;
+  }
+
+  const editedCell = e.range;
+
+  // Only run when D11 on the configured standings sheet is checked.
+  if (
+    editedCell.getSheet().getName() !== SEASON_CONFIG.sheetName ||
+    editedCell.getA1Notation() !== "D11" ||
+    editedCell.getValue() !== true
+  ) {
+    return;
+  }
+
+  try {
+    sendStandingsImageToDiscord();
+  } finally {
+    // Automatically uncheck D11 afterward.
+    editedCell.setValue(false);
+  }
+}
