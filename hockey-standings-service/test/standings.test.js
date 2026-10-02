@@ -80,7 +80,8 @@ test("merges visual config overrides into server defaults", () => {
   assert.equal(model.visualConfig.render.viewportWidth, 1200);
   assert.equal(model.visualConfig.render.fullPage, true);
   assert.equal(model.visualConfig.theme.header, "#123456");
-  assert.equal(model.visualConfig.theme.bgTop, "#FFF6FB");
+  assert.equal(model.visualConfig.theme.bgTop, "#1C1030");
+  assert.deepEqual(model.visualConfig.rankEmojis, ["🎃", "👻", "💀"]);
   assert.equal(model.visualConfig.tableLabels.team, "CLUB");
   assert.equal(model.visualConfig.unknown, undefined);
 
@@ -89,6 +90,77 @@ test("merges visual config overrides into server defaults", () => {
   assert.match(html, /Custom &lt;Title&gt;/);
   assert.match(html, /--header: #123456;/);
   assert.match(html, /<th>CLUB<\/th>/);
+  assert.match(html, /family=New%20Rocker/);
+  assert.match(html, /🎃/);
+});
+
+test("uses a configured display font and rank emojis", () => {
+  const model = buildRenderModel({
+    seasonName: "Fall 2026 Standings",
+    rows: [
+      ["Bats", 1, 0, 0, 0, 3, 2, 1, 1],
+      ["Ghosts", 0, 0, 0, 1, 0, 1, 2, -1]
+    ],
+    visualConfig: {
+      title: {
+        text: "Fall 2026 Standings",
+        leftEmojis: "🎃👻",
+        rightEmojis: "🦇🕸️"
+      },
+      rankEmojis: ["💀", "🕷️"],
+      font: {
+        displayFont: "New Rocker",
+        titleFontFamily: "'New Rocker', sans-serif"
+      }
+    }
+  });
+
+  const html = buildStandingsHtml(model);
+
+  assert.match(html, /🎃👻 Fall 2026 Standings 🦇🕸️/);
+  assert.match(html, /font-family: 'New Rocker', sans-serif;/);
+  assert.match(html, /<td class="rank">💀<\/td>/);
+  assert.match(html, /<td class="rank">🕷️<\/td>/);
+});
+
+test("applies a script-provided font stylesheet, title styling, and point labels", () => {
+  const model = buildRenderModel({
+    seasonName: "Fall 2026 Standings",
+    rows: [["Bats", 1, 0, 0, 0, 3, 2, 1, 1]],
+    visualConfig: {
+      font: {
+        stylesheet: "https://fonts.googleapis.com/css2?family=Creepster&family=Nunito:wght@600;700&display=swap",
+        titleSize: 36,
+        titleShadow: "none"
+      },
+      tableLabels: {
+        wirPoints: "5",
+        sowPoints: "3",
+        solPoints: "1"
+      }
+    }
+  });
+
+  const html = buildStandingsHtml(model);
+
+  assert.match(html, /family=Creepster&family=Nunito:wght@600;700/);
+  assert.doesNotMatch(html, /family=New%20Rocker/);
+  assert.match(html, /font-size: 36px;/);
+  assert.match(html, /text-shadow: none;/);
+  assert.match(html, /<td>5<\/td>\s*<td>3<\/td>\s*<td>1<\/td>/);
+
+  const rejected = buildStandingsHtml(buildRenderModel({
+    seasonName: "Fall 2026 Standings",
+    rows: [["Bats", 1, 0, 0, 0, 3, 2, 1, 1]],
+    visualConfig: {
+      font: {
+        stylesheet: "https://evil.example/css2?family=Creepster"
+      }
+    }
+  }));
+
+  assert.doesNotMatch(rejected, /evil\.example/);
+  assert.match(rejected, /family=New%20Rocker/);
 });
 
 test("hash changes when visual config changes", () => {

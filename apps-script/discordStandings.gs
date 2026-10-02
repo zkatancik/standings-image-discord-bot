@@ -17,23 +17,39 @@ const DISCORD_DELIVERY = {
 };
 
 const SEASON_CONFIG = {
-  sheetName: "Summer 2026 Standings",
+  sheetName: "Fall 2026 Standings",
   tableRange: "A2:I7"
 };
 
-// Overrides the server's default visual config. Leave title.text blank to use
-// SEASON_CONFIG.sheetName as the image title.
+// Seasonal image settings sent with every request. Edit this block for the
+// next season. The container applies fonts, colors, emojis, title text, and
+// table labels from this payload, so those changes do not need a redeploy.
+//
+// font.stylesheet is a Google Fonts CSS link. Paste a new one to change
+// fonts; the renderer downloads it when it draws the image. A font file does
+// not need to be added to the container.
+// Leave title.text blank to use SEASON_CONFIG.sheetName as the image title.
+// titleShadow can be "none" on a light background.
 const VISUAL_CONFIG = {
   title: {
-    text: "",
-    leftEmojis: "\u2600\uFE0F\uD83C\uDF34",
-    rightEmojis: "\uD83C\uDF34\u2600\uFE0F"
+    text: "Fall 2026 Standings",
+    leftEmojis: "\uD83C\uDF83\uD83D\uDC7B",
+    rightEmojis: "\uD83E\uDD87\uD83D\uDD78\uFE0F"
   },
 
+  rankEmojis: ["\uD83C\uDF83", "\uD83D\uDC7B", "\uD83D\uDC80"],
+
   font: {
-    googleFont: "Baloo 2",
-    fontFamily: "'Baloo 2', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif",
-    titleWeight: 700,
+    stylesheet: "https://fonts.googleapis.com/css2?family=New+Rocker&family=Nunito:wght@500;600;700&display=swap",
+    googleFont: "Nunito",
+    displayFont: "New Rocker",
+    fontFamily: "'Nunito', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif",
+    titleFontFamily: "'New Rocker', 'Nunito', system-ui, sans-serif",
+    titleWeight: 400,
+    titleSize: 40,
+    titleLineHeight: "1.15",
+    titleLetterSpacing: "0.4px",
+    titleShadow: "0 2px 0 rgba(0, 0, 0, 0.35)",
     headerWeight: 700,
     cellWeight: 600,
     emphasisWeight: 700
@@ -47,29 +63,32 @@ const VISUAL_CONFIG = {
   },
 
   theme: {
-    bgTop: "#FFF3B8",
-    bgBottom: "#BEEFFF",
-    card: "rgba(255, 255, 248, 0.96)",
-    ink: "#21434A",
+    bgTop: "#1C1030",
+    bgBottom: "#0E1A14",
+    card: "rgba(36, 22, 48, 0.96)",
+    ink: "#F7F1E5",
 
-    header: "#00A8C8",
-    headerDark: "#0087A4",
-    headerText: "#FFFFFF",
+    header: "#F97316",
+    headerDark: "#C2410C",
+    headerText: "#1C0F0A",
 
-    border: "#FFB347",
-    grid: "rgba(0, 135, 164, 0.18)",
+    border: "#A855F7",
+    grid: "rgba(247, 241, 229, 0.14)",
 
-    rowA: "rgba(255, 252, 224, 0.96)",
-    rowB: "rgba(225, 250, 255, 0.96)",
+    rowA: "rgba(54, 32, 72, 0.96)",
+    rowB: "rgba(42, 26, 58, 0.96)",
 
-    legend: "#FF7A59",
-    legendText: "#FFFDF2",
+    legend: "#6D28D9",
+    legendText: "#F7F1E5",
 
-    title: "#F26B38",
-    pts: "#E94F37",
-    gd: "#0087A4",
+    title: "#FB923C",
+    pts: "#FDBA74",
+    gd: "#D8B4FE",
 
-    outerBorder: "rgba(255, 179, 71, 0.62)"
+    outerBorder: "rgba(249, 115, 22, 0.72)",
+    glowA: "rgba(249, 115, 22, 0.30)",
+    glowB: "rgba(168, 85, 247, 0.26)",
+    table: "#2A1A3A"
   },
 
   tableLabels: {
@@ -83,7 +102,10 @@ const VISUAL_CONFIG = {
     gf: "GF",
     ga: "GA",
     gd: "GD",
-    pointValues: "Point Values"
+    pointValues: "Point Values",
+    wirPoints: "3",
+    sowPoints: "2",
+    solPoints: "1"
   }
 };
 
@@ -213,7 +235,7 @@ function sendStandingsImageToDiscord() {
 
 /**
  * Mobile checkbox trigger.
- * Watches Summer 2026 Standings!D11.
+ * Watches Fall 2026 Standings!D11.
  */
 function mobileStandingsButton(e) {
   // Stop if this function was manually run from Apps Script.

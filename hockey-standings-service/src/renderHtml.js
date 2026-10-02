@@ -9,10 +9,53 @@ function escapeHtml(value) {
     .replaceAll("'", "&#39;");
 }
 
+function googleFontStylesheet(value) {
+  const stylesheet = String(value || "").trim();
+
+  if (!stylesheet || /[\s'"()\\]/.test(stylesheet)) {
+    return "";
+  }
+
+  try {
+    const url = new URL(stylesheet);
+    if (url.protocol !== "https:" || url.hostname !== "fonts.googleapis.com") {
+      return "";
+    }
+  } catch {
+    return "";
+  }
+
+  return stylesheet;
+}
+
+function buildFontImport(font) {
+  const stylesheet = googleFontStylesheet(font.stylesheet);
+
+  if (stylesheet) {
+    return `@import url('${stylesheet}');`;
+  }
+
+  const families = [];
+
+  if (font.displayFont) {
+    families.push(`family=${encodeURIComponent(font.displayFont)}`);
+  }
+
+  if (font.googleFont) {
+    families.push(`family=${encodeURIComponent(font.googleFont)}:wght@500;600;700`);
+  }
+
+  if (families.length === 0) {
+    return "";
+  }
+
+  return `@import url('https://fonts.googleapis.com/css2?${families.join("&")}&display=swap');`;
+}
+
 export function buildStandingsHtml(model) {
   const visualConfig = model.visualConfig || resolveVisualConfig();
   const { font, tableLabels, theme } = visualConfig;
-  const rankEmojis = ["\uD83E\uDD47", "\uD83E\uDD48", "\uD83E\uDD49"];
+  const rankEmojis = Array.isArray(visualConfig.rankEmojis) ? visualConfig.rankEmojis : [];
 
   const rowsHtml = model.rows.map((row, i) => {
     const rankDisplay = rankEmojis[i] || String(i + 1);
@@ -38,9 +81,9 @@ export function buildStandingsHtml(model) {
     <tr class="legend-row">
       <td></td>
       <td class="legend-label">${escapeHtml(tableLabels.pointValues)}</td>
-      <td>3</td>
-      <td>2</td>
-      <td>1</td>
+      <td>${escapeHtml(tableLabels.wirPoints)}</td>
+      <td>${escapeHtml(tableLabels.sowPoints)}</td>
+      <td>${escapeHtml(tableLabels.solPoints)}</td>
       <td></td>
       <td></td>
       <td></td>
@@ -55,9 +98,8 @@ export function buildStandingsHtml(model) {
     titleText,
     visualConfig.title.rightEmojis
   ].filter((value) => String(value || "").trim() !== "").join(" ");
-  const fontImport = font.googleFont
-    ? `@import url('https://fonts.googleapis.com/css2?family=${encodeURIComponent(font.googleFont)}:wght@500;600;700&display=swap');`
-    : "";
+  const fontImport = buildFontImport(font);
+  const titleFontFamily = font.titleFontFamily || font.fontFamily;
 
   return `
     <html>
@@ -89,6 +131,9 @@ export function buildStandingsHtml(model) {
             --pts: ${theme.pts};
             --gd: ${theme.gd};
             --outerBorder: ${theme.outerBorder};
+            --glowA: ${theme.glowA};
+            --glowB: ${theme.glowB};
+            --table: ${theme.table};
           }
 
           html, body {
@@ -96,8 +141,8 @@ export function buildStandingsHtml(model) {
             padding: 0;
             height: 100%;
             background:
-              radial-gradient(900px 500px at 20% 15%, rgba(244, 154, 194, 0.18), transparent 60%),
-              radial-gradient(900px 500px at 80% 85%, rgba(109, 190, 123, 0.18), transparent 60%),
+              radial-gradient(900px 500px at 18% 12%, var(--glowA), transparent 60%),
+              radial-gradient(900px 500px at 82% 88%, var(--glowB), transparent 60%),
               linear-gradient(180deg, var(--bgTop), var(--bgBottom));
             display: flex;
             justify-content: center;
@@ -122,13 +167,15 @@ export function buildStandingsHtml(model) {
           }
 
           h1 {
-            font-size: 34px;
-            line-height: 1.1;
+            font-family: ${titleFontFamily};
+            font-size: ${font.titleSize}px;
+            line-height: ${font.titleLineHeight};
             margin: 0 0 14px 0;
             text-align: center;
             font-weight: ${font.titleWeight};
-            letter-spacing: 0.2px;
+            letter-spacing: ${font.titleLetterSpacing};
             color: var(--title);
+            text-shadow: ${font.titleShadow};
           }
 
           table {
@@ -138,7 +185,7 @@ export function buildStandingsHtml(model) {
             overflow: hidden;
             box-shadow: 0 10px 20px rgba(0,0,0,0.10);
             min-width: 760px;
-            background: white;
+            background: var(--table);
           }
 
           thead th {
